@@ -32,4 +32,7 @@ jobs:
         run: scripts/ci/check-spec-limits.sh
 
       - name: Validate reusable workflow YAML
-        run: ruby -ryaml -e 'YAML.load_file(".github/workflows/acceptance.yml")'
+        run: |
+          ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' \
+            .github/workflows/acceptance.yml \
+            .github/workflows/comment-proofs.yml
