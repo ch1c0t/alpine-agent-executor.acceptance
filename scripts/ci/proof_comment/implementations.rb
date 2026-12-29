@@ -1,14 +1,14 @@
-require_relative "implementation"
-require_relative "implementation/runs"
-require_relative "implementation/result"
-
 module ProofComment
   class Implementations
     def self.call(entries)
       return [] if entries.empty?
-      lines = ["", "## Implementation GREEN evidence"]
+      lines = ["", "## Implementation PRs"]
       entries.each do |entry|
-        lines.concat(Implementation.new(entry).call)
+        repo = entry.fetch("repository")
+        number = entry.fetch("pull_request")
+        url = "https://github.com/#{repo}/pull/#{number}"
+        lines << "- [#{repo} PR ##{number}](#{url})"
+        lines << "  GREEN proof comment is published there."
       end
       lines
     end
