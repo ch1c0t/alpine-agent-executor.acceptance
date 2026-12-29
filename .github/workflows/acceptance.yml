@@ -7,6 +7,10 @@ on:
         description: Immutable ref used to check out this acceptance suite.
         required: true
         type: string
+      publisher-ref:
+        description: Immutable ref containing the proof publisher.
+        required: true
+        type: string
       artifact-name:
         description: Executable artifact uploaded by the caller workflow.
         required: false
@@ -47,7 +51,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: ch1c0t/alpine-agent-executor.acceptance
-          ref: ${{ inputs.suite-ref }}
+          ref: ${{ inputs.publisher-ref }}
           path: acceptance-suite
           persist-credentials: false
 
