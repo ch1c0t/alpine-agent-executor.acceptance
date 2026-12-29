@@ -21,14 +21,14 @@ jobs:
       - name: Prepare fallback proof report
         run: scripts/ci/prepare-proof-report.sh
         env:
-          PROOF_COMMENT_PATH: \${{ runner.temp }}/acceptance-test-proofs.md
+          PROOF_COMMENT_PATH: ${{ runner.temp }}/acceptance-test-proofs.md
 
       - name: Detect changed acceptance tests
         id: detect
         run: scripts/ci/detect-proof-requirement.sh
         env:
-          BASE_SHA: \${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: \${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -50,10 +50,10 @@ jobs:
         id: prove
         continue-on-error: true
         env:
-          BASE_SHA: \${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: \${{ github.event.pull_request.head.sha }}
-          PROOF_COMMENT_PATH: \${{ runner.temp }}/acceptance-test-proofs.md
-          PROOF_WORK_DIR: \${{ runner.temp }}/acceptance-test-proof-work
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PROOF_COMMENT_PATH: ${{ runner.temp }}/acceptance-test-proofs.md
+          PROOF_WORK_DIR: ${{ runner.temp }}/acceptance-test-proof-work
         run: ruby scripts/ci/prove-acceptance-pr.rb
 
       - name: Upload proof report
@@ -61,7 +61,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: acceptance-test-proof-comment
-          path: \${{ runner.temp }}/acceptance-test-proofs.md
+          path: ${{ runner.temp }}/acceptance-test-proofs.md
           if-no-files-found: warn
           retention-days: 7
 

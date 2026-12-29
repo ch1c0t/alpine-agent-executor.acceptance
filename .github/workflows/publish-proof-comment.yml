@@ -28,7 +28,7 @@ jobs:
       - name: Find current pull request and proof artifact
         id: metadata
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: ruby scripts/ci/prepare-proof-comment.rb
 
       - name: Download proof report
@@ -37,14 +37,14 @@ jobs:
         with:
           name: acceptance-test-proof-comment
           path: proof-comment
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
-          run-id: \${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
 
       - name: Publish proof and phase status
         if: always() && steps.metadata.outcome == 'success' && steps.metadata.outputs.skip != 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
-          PROOF_PR_NUMBER: \${{ steps.metadata.outputs.pr_number }}
+          GH_TOKEN: ${{ github.token }}
+          PROOF_PR_NUMBER: ${{ steps.metadata.outputs.pr_number }}
           PROOF_REPORT_PATH: proof-comment/acceptance-test-proofs.md
         run: ruby scripts/ci/publish-proof-comment.rb

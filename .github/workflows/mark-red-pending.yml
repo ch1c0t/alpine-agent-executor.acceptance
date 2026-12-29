@@ -25,5 +25,5 @@ jobs:
 
       - name: Mark current PR phase
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: ruby scripts/ci/mark-red-pending.rb
