@@ -1,0 +1,74 @@
+name: Publish Acceptance GREEN Proof
+
+on:
+  workflow_call:
+    inputs:
+      publisher-ref:
+        description: Immutable ref containing the proof publisher.
+        required: true
+        type: string
+      suite-ref:
+        description: Immutable acceptance suite revision.
+        required: true
+        type: string
+      implementation:
+        description: Implementation name shown in the GREEN proof.
+        required: true
+        type: string
+      test-result:
+        description: Outcome of the acceptance test step.
+        required: false
+        type: string
+        default: ''
+      job-result:
+        description: Result of the acceptance job.
+        required: true
+        type: string
+      example-count:
+        description: Number of examples found in the RSpec report.
+        required: false
+        type: string
+        default: ''
+      failure-count:
+        description: Number of failing examples in the RSpec report.
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish acceptance GREEN proof
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Check out acceptance publisher
+        uses: actions/checkout@v7
+        with:
+          repository: ch1c0t/alpine-agent-executor.acceptance
+          ref: ${{ inputs.publisher-ref }}
+          path: acceptance-suite
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Publish GREEN proof comment
+        working-directory: acceptance-suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GREEN_IMPLEMENTATION: ${{ inputs.implementation }}
+          GREEN_SUITE_REF: ${{ inputs.suite-ref }}
+          GREEN_TEST_RESULT: ${{ inputs.test-result }}
+          GREEN_JOB_RESULT: ${{ inputs.job-result }}
+          GREEN_EXAMPLE_COUNT: ${{ inputs.example-count }}
+          GREEN_FAILURE_COUNT: ${{ inputs.failure-count }}
+        run: ruby scripts/ci/publish-green-proof-comment.rb
