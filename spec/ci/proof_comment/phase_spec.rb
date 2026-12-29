@@ -10,6 +10,9 @@ RSpec.describe ProofComment::Phase do
   it("does not trust modified support files") {
     expect(classify(["spec/support/matcher.rb"])).to eq(:unverified)
   }
+  it("does not trust verifier changes alone") {
+    expect(classify(["scripts/ci/proof/verify.rb"])).to eq(:unverified)
+  }
   it("rejects non pull-request runs") {
     expect(classify(["spec/acceptance/probe_spec.rb"], [], "push")).
       to eq(:failed)

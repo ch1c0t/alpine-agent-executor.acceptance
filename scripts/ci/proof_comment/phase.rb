@@ -8,8 +8,8 @@ module ProofComment
       path = "/repos/#{repo}/pulls/#{number}/files"
       files = GitHubAPI.paginate(path)
       paths = files.map { |file| file.fetch("filename") }
-      return :not_required unless Paths.required?(paths)
       return :unverified if Paths.untrusted?(paths)
+      return :not_required unless Paths.required?(paths)
       return :failed unless run["event"] == "pull_request"
       return :failed unless run["conclusion"] == "success"
       return :failed unless run.dig("repository", "full_name") == repo
