@@ -27,7 +27,7 @@ RSpec.describe ProofComment::Pending do
     ).and_return([{
       "filename" => "spec/acceptance/probe_spec.rb"
     }])
-    expect(Labels).to receive(:apply).with(
+    expect(ProofComment::Labels).to receive(:apply).with(
       "owner/repo", 9, :pending
     )
     described_class.new.call
