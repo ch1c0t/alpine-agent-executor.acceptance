@@ -1,8 +1,8 @@
 module AcceptanceProof
   class Verify
     def self.call(result, expected)
-      raise "no valid RSpec JSON report" unless result["summary"]
-      summary = result.fetch("summary")
+      summary = result["summary"]
+      raise "no valid RSpec JSON report" unless summary.is_a?(Hash)
       checks = {
         "exit_code" => result.fetch("exit_code"),
         "example_count" => summary.fetch("example_count"),
@@ -10,14 +10,20 @@ module AcceptanceProof
       }
       %w[exit_code example_count failure_count].each do |key|
         wanted = expected.fetch(key)
+        valid = wanted.is_a?(Integer) && wanted.positive?
+        raise "expected #{key} must be positive" unless valid
         actual = checks.fetch(key)
         raise "expected #{key}=#{wanted}, got #{actual}" unless
           actual == wanted
       end
+      details = expected.fetch("failure_contains")
+      valid = details.is_a?(Array) && !details.empty? &&
+        details.all? { |part| part.is_a?(String) && !part.empty? }
+      raise "expected failure details are invalid" unless valid
       messages = result.fetch("examples").filter_map do |example|
-        example.dig("exception", "message")
+        example.dig("exception", "message") if example.is_a?(Hash)
       end
-      expected.fetch("failure_contains").each do |fragment|
+      details.each do |fragment|
         found = messages.any? { |message| message.include?(fragment) }
         raise "expected failure detail not found" unless found
       end

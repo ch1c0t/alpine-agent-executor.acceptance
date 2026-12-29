@@ -8,9 +8,12 @@ module ProofComment
     end
 
     def self.untrusted?(paths)
-      prefixes = [".github/workflows/", "scripts/ci/"]
+      prefixes = [
+        ".github/workflows/", "scripts/ci/", "spec/support/"
+      ]
       paths.any? do |path|
-        prefixes.any? { |prefix| path.start_with?(prefix) }
+        path == "spec/spec_helper.rb" ||
+          prefixes.any? { |prefix| path.start_with?(prefix) }
       end
     end
   end

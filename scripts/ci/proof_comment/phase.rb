@@ -10,13 +10,18 @@ module ProofComment
       paths = files.map { |file| file.fetch("filename") }
       return :not_required unless Paths.required?(paths)
       return :unverified if Paths.untrusted?(paths)
+      return :failed unless run["event"] == "pull_request"
       return :failed unless run["conclusion"] == "success"
-      head = run.fetch("head_sha")
+      return :failed unless run.dig("repository", "full_name") == repo
+      head = run["head_sha"]
+      return :failed unless head.is_a?(String) && report.is_a?(String)
       return :failed unless report.include?("PR head: #{head}")
       return :failed unless report.include?("Red-phase result: VERIFIED")
       path = "/repos/#{repo}/actions/runs/#{run.fetch("id")}/jobs"
       jobs = GitHubAPI.paginate(path, key: "jobs")
-      proof = jobs.find { |job| job["name"].end_with?("Acceptance RED") }
+      proof = jobs.find do |job|
+        job["name"] == "red-proof / Acceptance RED"
+      end
       proof && proof["conclusion"] == "success" ? :verified : :failed
     end
   end

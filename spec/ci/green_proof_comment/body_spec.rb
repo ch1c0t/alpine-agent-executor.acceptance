@@ -9,7 +9,7 @@ RSpec.describe GreenProofComment::Body do
     report = { "summary" => { "example_count" => 25,
       "failure_count" => 0 } }
     body = described_class.call("owner/repo", pr, run, report,
-      "b" * 40, "C++", "c" * 40, "success", "success", nil)
+      "b" * 40, "C++", "c" * 40, "success", "success", "report")
     expect(body).to include("PASSED")
     expect(body).to include("Reusable workflow", "Acceptance suite")
   end
@@ -20,7 +20,7 @@ RSpec.describe GreenProofComment::Body do
     report = { "summary" => { "example_count" => 25,
       "failure_count" => 0 } }
     body = described_class.call("owner/repo", pr, run, report,
-      "b" * 40, "Rust", nil, "success", "success", nil)
+      "b" * 40, "Rust", nil, "success", "success", "report")
     expect(body).to include("UNVERIFIED")
   end
 
@@ -30,7 +30,7 @@ RSpec.describe GreenProofComment::Body do
     report = { "summary" => { "example_count" => 25,
       "failure_count" => 0 } }
     body = described_class.call("owner/repo", pr, run, report,
-      "b" * 40, "Rust", "c" * 40, "success", "failure", nil)
+      "b" * 40, "Rust", "c" * 40, "success", "failure", "report")
     expect(body).to include("UNVERIFIED")
   end
 end

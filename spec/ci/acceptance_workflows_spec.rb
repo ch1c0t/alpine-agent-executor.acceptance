@@ -24,8 +24,9 @@ RSpec.describe "acceptance reusable workflows" do
     expect(rspec.dig("jobs", "rspec", "outputs")).to include(
       "test_result", "examples", "failures"
     )
-    expect(publish.dig("jobs", "publish", "steps").last["run"]).to eq(
-      "ruby scripts/ci/publish-green-proof-comment.rb"
+    env = publish.dig("jobs", "publish", "steps").last.fetch("env")
+    expect(env["GREEN_PUBLISHER_REF"]).to eq(
+      "${{ inputs.publisher-ref }}"
     )
   end
 end
