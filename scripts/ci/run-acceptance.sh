@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BINARY="${1:?usage: run-acceptance.sh EXECUTABLE [SPEC]}"
 SPEC="${2:-spec/acceptance}"
-REPORT="$ROOT/build/rspec-report.json"
+REPORT="$ROOT/build/acceptance.rspec-report.json"
 
 mkdir -p "$(dirname "$REPORT")"
 rm -f "$REPORT"

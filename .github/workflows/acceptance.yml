@@ -68,11 +68,11 @@ jobs:
           esac
           scripts/ci/run-acceptance.sh "../artifact/$EXECUTABLE_NAME"
 
-      - name: Upload RSpec JSON report
+      - name: Upload acceptance RSpec report
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: rspec-report
-          path: acceptance-suite/build/rspec-report.json
+          name: acceptance.rspec-report
+          path: acceptance-suite/build/acceptance.rspec-report.json
           if-no-files-found: warn
           retention-days: 7
