@@ -58,9 +58,15 @@ jobs:
         working-directory: acceptance-suite
         env:
           SPEC_MIN_EXAMPLES: ${{ inputs.minimum-examples }}
+          EXECUTABLE_NAME: ${{ inputs.executable-name }}
         run: |
-          scripts/ci/run-acceptance.sh \
-            "../artifact/${{ inputs.executable-name }}"
+          case "$EXECUTABLE_NAME" in
+            ""|*/*|.|..)
+              echo "invalid executable filename" >&2
+              exit 1
+              ;;
+          esac
+          scripts/ci/run-acceptance.sh "../artifact/$EXECUTABLE_NAME"
 
       - name: Upload RSpec JSON report
         if: always()
