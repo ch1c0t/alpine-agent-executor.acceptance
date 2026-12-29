@@ -17,3 +17,8 @@ proofs:
         failure_contains:
           - "expected one completion exit=141"
           - '"exit_code" => 0'
+implementations:
+  - repository: ch1c0t/cpp.alpine-agent-executor
+    pull_request: 37
+  - repository: ch1c0t/rust.alpine-agent-executor
+    pull_request: 6
