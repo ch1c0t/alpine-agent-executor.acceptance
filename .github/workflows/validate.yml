@@ -21,6 +21,9 @@ jobs:
         with:
           ruby-version: "4.1"
 
+      - name: Install Ruby test dependencies
+        run: bundle install
+
       - name: Check shell syntax
         run: bash -n scripts/ci/*.sh
 
@@ -32,3 +35,6 @@ jobs:
 
       - name: Validate workflow YAML
         run: scripts/ci/validate-workflows.sh
+
+      - name: Test workflow helpers
+        run: bundle exec rspec spec/ci
