@@ -15,4 +15,16 @@ RSpec.describe ProofComment::Paths do
     expect(described_class.untrusted?(["scripts/ci/proof/verify.rb"])).
       to be(true)
   end
+
+  it "requires and distrusts proof manifest and build config" do
+    paths = [".github/acceptance-proofs.yml", ".rspec",
+      "Gemfile", "Gemfile.lock"]
+    expect(described_class.required?(paths)).to be(true)
+    expect(described_class.untrusted?(paths)).to be(true)
+  end
+
+  it "does not trust verifier specs" do
+    expect(described_class.untrusted?(["spec/ci/proof/verify_spec.rb"])).
+      to be(true)
+  end
 end
