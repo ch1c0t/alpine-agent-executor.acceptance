@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -35,4 +37,5 @@ jobs:
         run: |
           ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' \
             .github/workflows/acceptance.yml \
-            .github/workflows/comment-proofs.yml
+            .github/workflows/comment-proofs.yml \
+            .github/acceptance-proofs.yml
