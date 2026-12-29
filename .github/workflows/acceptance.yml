@@ -17,6 +17,11 @@ on:
         required: false
         type: string
         default: alpine-agent-executor
+      implementation:
+        description: Implementation name shown in the GREEN check.
+        required: false
+        type: string
+        default: executor
       minimum-examples:
         description: Minimum number of examples required for the full suite.
         required: false
@@ -28,14 +33,14 @@ permissions:
 
 jobs:
   rspec:
-    name: rspec
+    name: Acceptance GREEN / \${{ inputs.implementation }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out acceptance suite
         uses: actions/checkout@v7
         with:
           repository: ch1c0t/alpine-agent-executor.acceptance
-          ref: ${{ inputs.suite-ref }}
+          ref: \${{ inputs.suite-ref }}
           path: acceptance-suite
           persist-credentials: false
 
@@ -51,22 +56,15 @@ jobs:
       - name: Download executor artifact
         uses: actions/download-artifact@v8
         with:
-          name: ${{ inputs.artifact-name }}
+          name: \${{ inputs.artifact-name }}
           path: artifact
 
       - name: Run canonical acceptance suite
         working-directory: acceptance-suite
         env:
-          SPEC_MIN_EXAMPLES: ${{ inputs.minimum-examples }}
-          EXECUTABLE_NAME: ${{ inputs.executable-name }}
-        run: |
-          case "$EXECUTABLE_NAME" in
-            ""|*/*|.|..)
-              echo "invalid executable filename" >&2
-              exit 1
-              ;;
-          esac
-          scripts/ci/run-acceptance.sh "../artifact/$EXECUTABLE_NAME"
+          SPEC_MIN_EXAMPLES: \${{ inputs.minimum-examples }}
+          EXECUTABLE_NAME: \${{ inputs.executable-name }}
+        run: scripts/ci/run-canonical-acceptance.sh "../artifact/$EXECUTABLE_NAME"
 
       - name: Upload acceptance RSpec report
         if: always()

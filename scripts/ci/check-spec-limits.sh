@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$ROOT"
-
-find spec -type f -print0 | while IFS= read -r -d '' file; do
+check_file() {
   awk '
     length($0) >= 74 {
       printf "%s:%d: line has %d characters\n",
@@ -18,5 +15,13 @@ find spec -type f -print0 | while IFS= read -r -d '' file; do
       }
       exit failed
     }
-  ' "$file" || exit 1
-done
+  ' "$1" || exit 1
+}
+
+while IFS= read -r -d '' file; do
+  check_file "$file"
+done < <(find spec -type f -print0)
+
+while IFS= read -r -d '' file; do
+  check_file "$file"
+done < <(find scripts -type f -name '*.rb' -print0)

@@ -1,0 +1,14 @@
+name: Mark acceptance RED phase pending
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  pending:
+    uses: ./.github/workflows/mark-red-pending.yml
