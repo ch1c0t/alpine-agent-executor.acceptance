@@ -31,7 +31,7 @@ scripts/ci/run-acceptance.sh /path/to/alpine-agent-executor
 
 Set `SPEC_MIN_EXAMPLES` to adjust the minimum example count. The default
 for the full suite is 24. A JSON report is written to
-`build/rspec-report.json`, including when examples fail.
+`build/acceptance.rspec-report.json`, including when examples fail.
 
 ## Reuse from an executor repository
 
@@ -54,9 +54,10 @@ commit SHA from this repository. Pinning both the workflow and suite
 checkout prevents the acceptance criteria from changing underneath an
 executor pull request.
 
-The reusable workflow downloads the artifact from the caller's workflow
-run. It uploads the JSON report as `rspec-report`, preserving the
-artifact contract used by mutation-canary.
+The reusable workflow downloads the executable artifact from the caller's
+workflow run. It uploads the JSON report as
+`acceptance.rspec-report`, containing
+`acceptance.rspec-report.json`.
 
 ## Adding acceptance coverage
 
