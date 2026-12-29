@@ -1,0 +1,78 @@
+name: Executor Acceptance
+
+on:
+  workflow_call:
+    inputs:
+      suite-ref:
+        description: Immutable ref used to check out this acceptance suite.
+        required: true
+        type: string
+      artifact-name:
+        description: Executable artifact uploaded by the caller workflow.
+        required: false
+        type: string
+        default: alpine-agent-executor
+      executable-name:
+        description: Executable filename inside the downloaded artifact.
+        required: false
+        type: string
+        default: alpine-agent-executor
+      minimum-examples:
+        description: Minimum number of examples required for the full suite.
+        required: false
+        type: number
+        default: 24
+
+permissions:
+  contents: read
+
+jobs:
+  rspec:
+    name: rspec
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out acceptance suite
+        uses: actions/checkout@v7
+        with:
+          repository: ch1c0t/alpine-agent-executor.acceptance
+          ref: ${{ inputs.suite-ref }}
+          path: acceptance-suite
+          persist-credentials: false
+
+      - name: Set up locked Ruby dependencies
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Install acceptance dependencies
+        working-directory: acceptance-suite
+        run: bundle install
+
+      - name: Download executor artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: artifact
+
+      - name: Run canonical acceptance suite
+        working-directory: acceptance-suite
+        env:
+          SPEC_MIN_EXAMPLES: ${{ inputs.minimum-examples }}
+          EXECUTABLE_NAME: ${{ inputs.executable-name }}
+        run: |
+          case "$EXECUTABLE_NAME" in
+            ""|*/*|.|..)
+              echo "invalid executable filename" >&2
+              exit 1
+              ;;
+          esac
+          scripts/ci/run-acceptance.sh "../artifact/$EXECUTABLE_NAME"
+
+      - name: Upload RSpec JSON report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rspec-report
+          path: acceptance-suite/build/rspec-report.json
+          if-no-files-found: warn
+          retention-days: 7
