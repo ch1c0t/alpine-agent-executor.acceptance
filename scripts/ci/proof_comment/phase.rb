@@ -10,6 +10,7 @@ module ProofComment
       paths = files.map { |file| file.fetch("filename") }
       return :not_required unless Paths.required?(paths)
       return :unverified if Paths.untrusted?(paths)
+      return :failed unless run["conclusion"] == "success"
       head = run.fetch("head_sha")
       return :failed unless report.include?("PR head: #{head}")
       return :failed unless report.include?("Red-phase result: VERIFIED")
