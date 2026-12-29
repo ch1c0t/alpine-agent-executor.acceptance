@@ -1,0 +1,70 @@
+name: Proposed acceptance test RED proof
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  red-proof:
+    name: Acceptance RED
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out proposed acceptance suite
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare fallback proof report
+        run: scripts/ci/prepare-proof-report.sh
+        env:
+          PROOF_COMMENT_PATH: ${{ runner.temp }}/acceptance-test-proofs.md
+
+      - name: Detect changed acceptance tests
+        id: detect
+        run: scripts/ci/detect-proof-requirement.sh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Install acceptance dependencies
+        if: steps.detect.outputs.needed == 'true'
+        run: bundle install
+
+      - name: Install C++ proof build dependencies
+        if: steps.detect.outputs.needed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake libssl-dev nlohmann-json3-dev
+
+      - name: Prove changed acceptance tests
+        id: prove
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PROOF_COMMENT_PATH: ${{ runner.temp }}/acceptance-test-proofs.md
+          PROOF_WORK_DIR: ${{ runner.temp }}/acceptance-test-proof-work
+        run: ruby scripts/ci/prove-acceptance-pr.rb
+
+      - name: Upload proof report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance-test-proof-comment
+          path: ${{ runner.temp }}/acceptance-test-proofs.md
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail when RED proofs are unsuccessful
+        if: steps.prove.outcome == 'failure'
+        run: exit 1

@@ -10,29 +10,8 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v7
+    uses: ./.github/workflows/validate.yml
 
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "4.1"
-
-      - name: Check shell syntax
-        run: bash -n scripts/ci/*.sh
-
-      - name: Check Ruby syntax
-        run: |
-          find scripts/ci spec -name '*.rb' -print0 |
-            xargs -0 -n1 ruby -c
-
-      - name: Check spec file limits
-        run: scripts/ci/check-spec-limits.sh
-
-      - name: Validate reusable workflow YAML
-        run: |
-          ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' \
-            .github/workflows/acceptance.yml \
-            .github/workflows/comment-proofs.yml
+  red-proof:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/proposed-test-proofs.yml

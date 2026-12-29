@@ -1,0 +1,50 @@
+name: Publish acceptance proof and phase status
+
+on:
+  workflow_call:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  publish:
+    if: github.event.workflow_run.event == 'pull_request'
+    name: Publish proof and phase status
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out trusted publisher scripts
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Find current pull request and proof artifact
+        id: metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ruby scripts/ci/prepare-proof-comment.rb
+
+      - name: Download proof report
+        if: steps.metadata.outputs.skip != 'true' && steps.metadata.outputs.artifact_found == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: acceptance-test-proof-comment
+          path: proof-comment
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Publish proof and phase status
+        if: always() && steps.metadata.outcome == 'success' && steps.metadata.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROOF_PR_NUMBER: ${{ steps.metadata.outputs.pr_number }}
+          PROOF_REPORT_PATH: proof-comment/acceptance-test-proofs.md
+        run: ruby scripts/ci/publish-proof-comment.rb

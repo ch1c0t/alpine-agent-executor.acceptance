@@ -1,0 +1,34 @@
+name: Validate
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Check shell syntax
+        run: bash -n scripts/ci/*.sh
+
+      - name: Check Ruby syntax
+        run: scripts/ci/check-ruby-syntax.sh
+
+      - name: Check source file limits
+        run: scripts/ci/check-spec-limits.sh
+
+      - name: Validate workflow YAML
+        run: scripts/ci/validate-workflows.sh
