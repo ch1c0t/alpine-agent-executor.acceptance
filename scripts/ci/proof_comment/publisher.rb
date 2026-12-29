@@ -4,6 +4,7 @@ require_relative "phase"
 require_relative "labels"
 require_relative "body"
 require_relative "comment"
+require_relative "evidence"
 
 module ProofComment
   class Publisher
@@ -18,10 +19,13 @@ module ProofComment
       report = read_report
       state = Phase.call(run, number, report)
       Labels.apply(repo, number, state)
-      body = Body.call(report, run, state)
-      Comment.upsert(repo, number, body)
+      body = Body.call(report, run, state, repo)
+      links = Evidence.call(repo, pr, run)
+      Comment.upsert(repo, number, body + "\n\n" + links)
     end
+
     private
+
     def read_report
       path = ENV.fetch("PROOF_REPORT_PATH")
       return File.binread(path).force_encoding("UTF-8").scrub if

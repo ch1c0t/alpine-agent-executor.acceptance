@@ -1,5 +1,6 @@
 require "yaml"
 require_relative "manifest/validation"
+require_relative "manifest/implementations"
 
 module AcceptanceProof
   class Manifest
@@ -11,7 +12,8 @@ module AcceptanceProof
       raise "proofs must be an array" unless proofs.is_a?(Array)
       seen = []
       proofs.each { |proof| ManifestValidation.call(proof, seen) }
-      proofs
+      ImplementationManifest.validate(data.fetch("implementations", []))
+      data
     end
   end
 end

@@ -10,7 +10,8 @@ module AcceptanceProof
     def call
       config = Config.new
       paths = Changes.call(config.root, config.base, config.head)
-      proofs = Manifest.load(config.manifest)
+      manifest = Manifest.load(config.manifest)
+      proofs = manifest.fetch("proofs")
       selected, changed, shared = Selection.call(paths, proofs)
       known = proofs.map { |proof| proof.fetch("spec") }
       missing = changed - known
