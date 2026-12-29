@@ -25,7 +25,7 @@ jobs:
 
       - name: Check Ruby syntax
         run: |
-          find spec -name '*.rb' -print0 |
+          find scripts/ci spec -name '*.rb' -print0 |
             xargs -0 -n1 ruby -c
 
       - name: Check spec file limits

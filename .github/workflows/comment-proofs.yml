@@ -16,51 +16,19 @@ jobs:
     if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Prepare fallback comment
-        run: |
-          mkdir -p proof-comment
-          cat > proof-comment/acceptance-test-proofs.md <<'EOF'
-          <!-- acceptance-test-proofs -->
-          ## Acceptance test proof
+      - name: Check out trusted publisher scripts
+        uses: actions/checkout@v7
 
-          The CI run did not publish a proof report. Check the originating
-          CI run for setup or artifact-upload failures.
-          EOF
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
 
       - name: Find current pull request and proof artifact
         id: metadata
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const run = context.payload.workflow_run;
-            const pullRequests = run.pull_requests || [];
-            if (pullRequests.length !== 1) {
-              core.setOutput("skip", "true");
-              core.notice("Expected one pull request for this CI run.");
-              return;
-            }
-
-            const prNumber = pullRequests[0].number;
-            const { owner, repo } = context.repo;
-            const pr = await github.rest.pulls.get({
-              owner, repo, pull_number: prNumber
-            });
-            if (pr.data.head.sha !== run.head_sha) {
-              core.setOutput("skip", "true");
-              core.notice("Skipping stale CI run for an older PR head.");
-              return;
-            }
-
-            const artifacts = await github.rest.actions
-              .listWorkflowRunArtifacts({
-                owner, repo, run_id: run.id, per_page: 100
-              });
-            const report = artifacts.data.artifacts.find(item =>
-              item.name === "acceptance-test-proof-comment" &&
-              !item.expired
-            );
-            core.setOutput("pr_number", String(prNumber));
-            core.setOutput("artifact_found", report ? "true" : "false");
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ruby scripts/ci/prepare-proof-comment.rb
 
       - name: Download proof comment artifact
         if: steps.metadata.outputs.skip != 'true' && steps.metadata.outputs.artifact_found == 'true'
@@ -74,50 +42,8 @@ jobs:
 
       - name: Add or update PR proof comment
         if: always() && steps.metadata.outcome == 'success' && steps.metadata.outputs.skip != 'true'
-        uses: actions/github-script@v8
         env:
+          GH_TOKEN: ${{ github.token }}
           PROOF_PR_NUMBER: ${{ steps.metadata.outputs.pr_number }}
           PROOF_REPORT_PATH: proof-comment/acceptance-test-proofs.md
-        with:
-          script: |
-            const fs = require("fs");
-            const marker = "<!-- acceptance-test-proofs -->";
-            const reportPath = process.env.PROOF_REPORT_PATH;
-            const report = fs.existsSync(reportPath)
-              ? fs.readFileSync(reportPath, "utf8")
-              : marker + "\n\nProof report artifact was unavailable.";
-            const run = context.payload.workflow_run;
-            const footer = [
-              "",
-              "---",
-              `CI run: [#${run.run_number}](${run.html_url}) — ${run.conclusion}.`
-            ].join("\n");
-            let body = report.includes(marker)
-              ? report
-              : marker + "\n\n" + report;
-            body += footer;
-            if (body.length > 60000) {
-              body = body.slice(0, 59000) + "\n\n[Comment truncated.]";
-            }
-
-            const { owner, repo } = context.repo;
-            const issue_number = Number(process.env.PROOF_PR_NUMBER);
-            const comments = await github.paginate(
-              github.rest.issues.listComments,
-              { owner, repo, issue_number, per_page: 100 }
-            );
-            const existing = comments.find(comment =>
-              comment.user?.type === "Bot" &&
-              comment.body?.includes(marker)
-            );
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner, repo, comment_id: existing.id, body
-              });
-              core.info("Updated acceptance proof comment.");
-            } else {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number, body
-              });
-              core.info("Created acceptance proof comment.");
-            }
+        run: ruby scripts/ci/publish-proof-comment.rb
