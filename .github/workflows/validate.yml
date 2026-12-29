@@ -37,4 +37,4 @@ jobs:
         run: scripts/ci/validate-workflows.sh
 
       - name: Test workflow helpers
-        run: bundle exec rspec spec/ci
+        run: bundle exec rspec --options /dev/null spec/ci

@@ -1,4 +1,3 @@
-require_relative "../../spec_helper"
 require_relative "../../../scripts/ci/proof_comment/pending"
 
 RSpec.describe ProofComment::Pending do
