@@ -21,9 +21,9 @@ module ProofComment
       Labels.apply(repo, number, state)
       body = Body.call(report, run, state, repo)
       links = Evidence.call(repo, pr, run)
-      Comment.upsert(repo, number, body + "\n\n" + links)
+      content = body + "\n\n" + links
+      Comment.upsert(repo, number, content)
     end
-
     private
 
     def read_report

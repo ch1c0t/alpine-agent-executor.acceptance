@@ -35,6 +35,13 @@ jobs:
   rspec:
     name: Acceptance GREEN / ${{ inputs.implementation }}
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      test_result: ${{ steps.result.outputs.test_result }}
+      examples: ${{ steps.result.outputs.examples }}
+      failures: ${{ steps.result.outputs.failures }}
     steps:
       - name: Check out acceptance suite
         uses: actions/checkout@v7
@@ -60,11 +67,31 @@ jobs:
           path: artifact
 
       - name: Run canonical acceptance suite
+        id: acceptance
+        continue-on-error: true
         working-directory: acceptance-suite
         env:
           SPEC_MIN_EXAMPLES: ${{ inputs.minimum-examples }}
           EXECUTABLE_NAME: ${{ inputs.executable-name }}
-        run: scripts/ci/run-canonical-acceptance.sh "../artifact/$EXECUTABLE_NAME"
+        run: >
+          scripts/ci/run-canonical-acceptance.sh
+          "../artifact/$EXECUTABLE_NAME"
+
+      - name: Record acceptance result
+        id: result
+        if: always()
+        env:
+          REPORT: acceptance-suite/build/acceptance.rspec-report.json
+        run: |
+          echo "test_result=${{ steps.acceptance.outcome }}"             >> "$GITHUB_OUTPUT"
+          if [[ -f "$REPORT" ]]; then
+            ruby -rjson -e '
+              summary = JSON.parse(File.read(ARGV.fetch(0)))
+                .fetch("summary")
+              puts "examples=#{summary.fetch("example_count")}"
+              puts "failures=#{summary.fetch("failure_count")}"
+            ' "$REPORT" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload acceptance RSpec report
         if: always()
@@ -74,3 +101,43 @@ jobs:
           path: acceptance-suite/build/acceptance.rspec-report.json
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Fail when acceptance fails
+        if: always() && steps.acceptance.outcome == 'failure'
+        run: exit 1
+
+  publish-green:
+    name: Publish acceptance GREEN proof
+    needs: rspec
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Check out acceptance publisher
+        uses: actions/checkout@v7
+        with:
+          repository: ch1c0t/alpine-agent-executor.acceptance
+          ref: ${{ inputs.suite-ref }}
+          path: acceptance-suite
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Publish GREEN proof comment
+        working-directory: acceptance-suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GREEN_IMPLEMENTATION: ${{ inputs.implementation }}
+          GREEN_SUITE_REF: ${{ inputs.suite-ref }}
+          GREEN_TEST_RESULT: ${{ needs.rspec.outputs.test_result }}
+          GREEN_JOB_RESULT: ${{ needs.rspec.result }}
+          GREEN_EXAMPLE_COUNT: ${{ needs.rspec.outputs.examples }}
+          GREEN_FAILURE_COUNT: ${{ needs.rspec.outputs.failures }}
+        run: ruby scripts/ci/publish-green-proof-comment.rb
