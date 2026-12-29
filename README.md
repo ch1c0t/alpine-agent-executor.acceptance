@@ -9,11 +9,13 @@ intended to be implementation-language independent.
 
 ## Contents
 
-- `spec/acceptance/`: protocol, execution, stream, timeout, and hotplug
-  behavior.
+- `spec/acceptance/`: protocol, execution, stream, timeout, hotplug, and
+  process behavior.
 - `spec/support/`: process harness and shared protocol/audit matchers.
 - `scripts/ci/run-acceptance.sh`: runner for a built executor executable.
+- `.github/acceptance-proofs.yml`: behavior-specific RED-proof registry.
 - `.github/workflows/acceptance.yml`: reusable GitHub Actions workflow.
+- `.github/workflows/comment-proofs.yml`: trusted PR proof-comment publisher.
 
 ## Local execution
 
@@ -29,9 +31,37 @@ Run the suite against an executable:
 scripts/ci/run-acceptance.sh /path/to/alpine-agent-executor
 ~~~
 
-Set `SPEC_MIN_EXAMPLES` to adjust the minimum example count. The default
+Set `SPEC_MIN_EXAMPLES` to adjust the minimum number of examples. The default
 for the full suite is 24. A JSON report is written to
 `build/acceptance.rspec-report.json`, including when examples fail.
+
+## Proposed acceptance-test validation
+
+New and modified acceptance specs must demonstrate the RED phase. Each
+spec is registered in `.github/acceptance-proofs.yml` with an immutable
+known-bad executor revision, its build command, and the expected RSpec
+failure. The proof runner checks the exit status, example and failure
+counts, and expected failure-message fragments. An unrelated failure,
+build failure, or missing report does not count as proof.
+
+A spec added or modified without a proof entry fails CI. Changes to shared
+RSpec support or the proof registry rerun all registered proofs. Unrelated
+documentation and project changes do not rebuild reference executors.
+
+A known-good revision is deliberately not required when creating an
+acceptance test. GREEN validation belongs to implementation work: each
+executor's CI runs the published acceptance suite against its newly built
+executable. The behavior is ready for release when supported implementations
+pass the updated suite.
+
+The proof-generation job has read-only permissions and does not persist
+checkout credentials. It uploads its report as an artifact. The separate
+trusted `workflow_run` publisher updates one PR comment and skips stale
+runs, keeping write-capable credentials away from proposed PR code.
+
+The proof registry may be empty while the validation workflow is first
+introduced. Every new or modified acceptance spec must have a corresponding
+entry before its PR can pass the red-proof job.
 
 ## Reuse from an executor repository
 
