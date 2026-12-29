@@ -98,3 +98,25 @@ repositories.
 
 When changing the acceptance contract, update the suite and publish a
 reviewed immutable commit before updating consumers.
+
+## Tracking RED and GREEN phases
+
+Acceptance-suite PRs use one bot-maintained RED label:
+`phase:red-pending`, `phase:red-verified`, `phase:red-failed`,
+or `phase:red-unverified`. A trusted `pull_request_target` workflow
+marks behavior changes pending. A separate trusted `workflow_run`
+publisher records the result only when the run's head SHA still matches
+the current PR head. The proof must include that exact SHA and the
+`Acceptance RED` job must have succeeded. Older runs are ignored.
+
+The PR comment carries the report, CI run link, and commit SHA. Workflow
+or proof-runner changes combined with behavior changes are marked
+unverified rather than allowing the changed verification machinery to
+certify itself. A RED proof does not establish GREEN.
+
+Each implementation PR records GREEN through the reusable workflow's
+`Acceptance GREEN / <implementation>` check. Set the `implementation`
+input to a stable name such as `C++` or `Rust`. Pin the same immutable
+acceptance-suite commit in the reusable workflow reference and its
+`suite-ref` input. A GREEN result is evidence for that implementation
+commit and that exact suite revision only.
