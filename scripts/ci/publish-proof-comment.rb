@@ -18,11 +18,10 @@ end
 
 body = report.include?(MARKER) ? report : "#{MARKER}\n\n#{report}"
 footer = [
-  "",
   "---",
   "CI run: [##{run.fetch("run_number")}]",
   "(#{run.fetch("html_url")}) — #{run["conclusion"]}."
-].join(" ")
+].join("\n")
 body = "#{body}\n\n#{footer}"
 
 if body.length > 60_000
@@ -41,14 +40,14 @@ if existing
   GitHubAPI.request(
     :patch,
     "/repos/#{repository}/issues/comments/#{existing.fetch("id")}",
-    body: { body: body }
+    { body: body }
   )
   puts "Updated acceptance proof comment."
 else
   GitHubAPI.request(
     :post,
     "/repos/#{repository}/issues/#{pull_number}/comments",
-    body: { body: body }
+    { body: body }
   )
   puts "Created acceptance proof comment."
 end
