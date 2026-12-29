@@ -16,6 +16,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+        with:
+          persist-credentials: false
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -39,3 +41,82 @@ jobs:
             .github/workflows/acceptance.yml \
             .github/workflows/comment-proofs.yml \
             .github/acceptance-proofs.yml
+
+  proposed-test-proofs:
+    name: Proposed acceptance test red proofs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out proposed acceptance suite
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare fallback proof comment
+        run: |
+          cat > "$RUNNER_TEMP/acceptance-test-proofs.md" <<'EOF'
+          <!-- acceptance-test-proofs -->
+          ## Acceptance test red-phase proof
+
+          Proof execution did not complete. See the **Proposed acceptance
+          test red proofs** CI job for the setup failure.
+          EOF
+
+      - name: Detect changed acceptance tests
+        id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          if printf '%s\n' "$changed" | grep -Eq \
+            '^(spec/acceptance/|spec/support/|spec/spec_helper\.rb$|\.github/acceptance-proofs\.yml$)'; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Install acceptance dependencies
+        if: steps.detect.outputs.needed == 'true'
+        run: bundle install
+
+      - name: Install C++ proof build dependencies
+        if: steps.detect.outputs.needed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake libssl-dev nlohmann-json3-dev
+
+      - name: Prove changed acceptance tests
+        id: prove
+        if: steps.detect.outcome == 'success'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PROOF_COMMENT_PATH: ${{ runner.temp }}/acceptance-test-proofs.md
+          PROOF_WORK_DIR: ${{ runner.temp }}/acceptance-test-proof-work
+        run: ruby scripts/ci/prove-acceptance-pr.rb
+
+      - name: Upload proof comment for PR workflow
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance-test-proof-comment
+          path: ${{ runner.temp }}/acceptance-test-proofs.md
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail when red proofs are missing or unsuccessful
+        if: steps.prove.outcome == 'failure'
+        run: exit 1
