@@ -1,0 +1,117 @@
+name: Executor Acceptance RSpec
+
+on:
+  workflow_call:
+    inputs:
+      suite-ref:
+        description: Immutable ref used to check out this acceptance suite.
+        required: true
+        type: string
+      artifact-name:
+        description: Executable artifact uploaded by the caller workflow.
+        required: false
+        type: string
+        default: alpine-agent-executor
+      executable-name:
+        description: Executable filename inside the downloaded artifact.
+        required: false
+        type: string
+        default: alpine-agent-executor
+      implementation:
+        description: Implementation name shown in the GREEN check.
+        required: false
+        type: string
+        default: executor
+      minimum-examples:
+        description: Minimum number of examples required for the full suite.
+        required: false
+        type: number
+        default: 24
+    outputs:
+      test_result:
+        description: Outcome of the acceptance test step.
+        value: ${{ jobs.rspec.outputs.test_result }}
+      examples:
+        description: Number of acceptance examples in the report.
+        value: ${{ jobs.rspec.outputs.examples }}
+      failures:
+        description: Number of failing acceptance examples.
+        value: ${{ jobs.rspec.outputs.failures }}
+
+permissions:
+  contents: read
+
+jobs:
+  rspec:
+    name: Acceptance GREEN / ${{ inputs.implementation }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      test_result: ${{ steps.result.outputs.test_result }}
+      examples: ${{ steps.result.outputs.examples }}
+      failures: ${{ steps.result.outputs.failures }}
+    steps:
+      - name: Check out acceptance suite
+        uses: actions/checkout@v7
+        with:
+          repository: ch1c0t/alpine-agent-executor.acceptance
+          ref: ${{ inputs.suite-ref }}
+          path: acceptance-suite
+          persist-credentials: false
+
+      - name: Set up locked Ruby dependencies
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+
+      - name: Install acceptance dependencies
+        working-directory: acceptance-suite
+        run: bundle install
+
+      - name: Download executor artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: artifact
+
+      - name: Run canonical acceptance suite
+        id: acceptance
+        continue-on-error: true
+        working-directory: acceptance-suite
+        env:
+          SPEC_MIN_EXAMPLES: ${{ inputs.minimum-examples }}
+          EXECUTABLE_NAME: ${{ inputs.executable-name }}
+        run: >
+          scripts/ci/run-canonical-acceptance.sh
+          "../artifact/$EXECUTABLE_NAME"
+
+      - name: Record acceptance result
+        id: result
+        if: always()
+        env:
+          REPORT: acceptance-suite/build/acceptance.rspec-report.json
+        run: |
+          echo "test_result=${{ steps.acceptance.outcome }}" >> "$GITHUB_OUTPUT"
+          if [[ -f "$REPORT" ]]; then
+            ruby -rjson -e '
+              summary = JSON.parse(File.read(ARGV.fetch(0)))
+                .fetch("summary")
+              puts "examples=#{summary.fetch("example_count")}"
+              puts "failures=#{summary.fetch("failure_count")}"
+            ' "$REPORT" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload acceptance RSpec report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: acceptance.rspec-report
+          path: acceptance-suite/build/acceptance.rspec-report.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Fail when acceptance fails
+        if: always() && steps.acceptance.outcome == 'failure'
+        run: exit 1
