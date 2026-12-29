@@ -116,7 +116,15 @@ certify itself. A RED proof does not establish GREEN.
 
 Each implementation PR records GREEN through the reusable workflow's
 `Acceptance GREEN / <implementation>` check. Set the `implementation`
-input to a stable name such as `C++` or `Rust`. Pin the same immutable
-acceptance-suite commit in the reusable workflow reference and its
-`suite-ref` input. A GREEN result is evidence for that implementation
-commit and that exact suite revision only.
+input to a stable name such as `C++` or `Rust`. GREEN evidence pins two independent revisions:
+
+- The reusable workflow `uses` reference pins the reviewed workflow
+  implementation.
+- The `suite-ref` input pins the exact acceptance tests and harness
+  executed by that workflow.
+
+They may be the same commit, but need not be. For a proposed test PR,
+`suite-ref` can point to its immutable merge snapshot while `uses`
+points to the reviewed reusable-workflow commit. A GREEN result is valid
+only for that implementation commit, workflow revision, and suite
+revision.
