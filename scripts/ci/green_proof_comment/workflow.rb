@@ -2,7 +2,7 @@ module GreenProofComment
   class Workflow
     REPOSITORY = "ch1c0t/alpine-agent-executor.acceptance"
     PATH = "#{REPOSITORY}/.github/workflows/acceptance.yml"
-    SHA = /\A[0-9a-f]{40}\z/
+    SHA = /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/
 
     def self.ref(run, publisher_ref)
       return unless publisher_ref.is_a?(String) &&

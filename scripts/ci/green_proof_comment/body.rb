@@ -18,7 +18,7 @@ module GreenProofComment
       url = "https://github.com/#{SUITE}/commit/#{suite}"
       lines << "- Acceptance suite: [#{suite[0, 7]}](#{url})"
       url = "https://github.com/#{SUITE}/commit/#{workflow}"
-      pin = workflow.is_a?(String) && workflow.match?(/\A[0-9a-f]{40}\z/)
+      pin = Status::SHA.match?(workflow.to_s)
       pin = pin ? "[#{workflow[0, 7]}](#{url})" : "unavailable"
       lines << "- Reusable workflow: #{pin}"
       link = "[##{run["run_number"]}](#{run["html_url"]})"

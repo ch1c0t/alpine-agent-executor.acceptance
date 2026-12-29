@@ -1,7 +1,7 @@
 require_relative "../../../scripts/ci/green_proof_comment/workflow"
 
 RSpec.describe GreenProofComment::Workflow do
-  let(:sha) { "a" * 40 }
+  let(:sha) { "a" * 64 }
   let(:path) do
     "ch1c0t/alpine-agent-executor.acceptance/" \
       ".github/workflows/acceptance.yml@#{sha}"
@@ -24,12 +24,12 @@ RSpec.describe GreenProofComment::Workflow do
   end
 
   it "rejects a path and SHA mismatch" do
-    item = { "path" => path, "sha" => "b" * 40 }
+    item = { "path" => path, "sha" => "b" * 64 }
     payload = { "referenced_workflows" => [item] }
     expect(described_class.ref(payload, sha)).to be_nil
   end
 
   it "rejects a different publisher ref" do
-    expect(described_class.ref(run, "b" * 40)).to be_nil
+    expect(described_class.ref(run, "b" * 64)).to be_nil
   end
 end
