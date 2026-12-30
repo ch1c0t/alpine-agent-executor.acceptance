@@ -12,11 +12,12 @@ module ProofComment
       return :unverified if Paths.untrusted?(paths)
       return :failed unless run["conclusion"] == "success"
       head = run.fetch("head_sha")
-      return :failed unless report.include?("PR head: #{head}")
-      return :failed unless report.include?("Red-phase result: VERIFIED")
+      token = "Head: " + 96.chr + head + 96.chr
+      return :failed unless report.include?(token)
+      return :failed unless report.include?("**VERIFIED**")
       path = "/repos/#{repo}/actions/runs/#{run.fetch("id")}/jobs"
       jobs = GitHubAPI.paginate(path, key: "jobs")
-      proof = jobs.find { |job| job["name"].end_with?("Acceptance RED") }
+      proof = jobs.find { |job| job["name"] == "Acceptance RED" }
       proof && proof["conclusion"] == "success" ? :verified : :failed
     end
   end

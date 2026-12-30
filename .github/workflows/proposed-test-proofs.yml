@@ -8,60 +8,11 @@ permissions:
 
 jobs:
   red-proof:
-    name: Acceptance RED
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Check out proposed acceptance suite
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Prepare fallback proof report
-        run: scripts/ci/prepare-proof-report.sh
-        env:
-          PROOF_COMMENT_PATH: ${{ runner.temp }}/acceptance-test-proofs.md
-
-      - name: Detect changed acceptance tests
-        id: detect
-        run: scripts/ci/detect-proof-requirement.sh
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "4.1"
-
-      - name: Install acceptance dependencies
-        if: steps.detect.outputs.needed == 'true'
-        run: bundle install
-
-      - name: Install proof fixture dependencies
-        if: steps.detect.outputs.needed == 'true'
-        run: scripts/ci/install-proof-dependencies.sh
-
-      - name: Prove changed acceptance tests
-        id: prove
-        continue-on-error: true
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PROOF_COMMENT_PATH: ${{ runner.temp }}/acceptance-test-proofs.md
-          PROOF_WORK_DIR: ${{ runner.temp }}/acceptance-test-proof-work
-        run: ruby scripts/ci/prove-acceptance-pr.rb
-
-      - name: Upload proof report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: acceptance-test-proof-comment
-          path: ${{ runner.temp }}/acceptance-test-proofs.md
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Fail when RED proofs are unsuccessful
-        if: steps.prove.outcome == 'failure'
-        run: exit 1
+    uses: ch1c0t/acceptance-kit/.github/workflows/red-proof.yml@f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95
+    with:
+      kit-ref: f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95
+      suite-repository: ${{ github.repository }}
+      pull-request-number: ${{ github.event.pull_request.number }}
+      base-sha: ${{ github.event.pull_request.base.sha }}
+      head-sha: ${{ github.event.pull_request.head.sha }}
+      git-object-format: sha256
