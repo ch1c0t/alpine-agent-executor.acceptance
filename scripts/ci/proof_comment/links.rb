@@ -1,3 +1,5 @@
+require_relative "run_links"
+
 module ProofComment
   class Links
     def self.call(repository, pr, run, manifest)
@@ -11,12 +13,11 @@ module ProofComment
       lines << "- Proposed head: [#{head[0, 7]}](#{head_url})"
       red_link = "[##{run["run_number"]}](#{run["html_url"]})"
       lines << "- RED run: #{red_link}"
-      artifacts = "#{run["html_url"]}#artifacts"
-      lines << "- RED artifact: [proof report](#{artifacts})"
+      lines.concat(RunLinks.call(repository, run))
       if snapshot
         url = "#{base}/commit/#{snapshot}"
         label = "[#{snapshot[0, 7]}](#{url})"
-        lines << "- Proposal merge snapshot: #{label}"
+        lines << "- PR test merge ref: #{label}"
       end
       lines << ""
       lines << "## Specs and known-bad baselines"
