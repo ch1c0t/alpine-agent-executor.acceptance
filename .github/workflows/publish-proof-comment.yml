@@ -14,14 +14,12 @@ jobs:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.pull_requests[0].number > 0
-    uses: ch1c0t/acceptance-kit/.github/workflows/publish-red-proof.yml@f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95
+    uses: ch1c0t/acceptance-kit/.github/workflows/publish-red-proof.yml@4f15ce8167177b999455037c6f7e242d20eb6a2d84cec3d9e857199fc9855b6b
     with:
-      kit-ref: f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95
       suite-repository: ${{ github.repository }}
       pull-request-number: ${{ github.event.workflow_run.pull_requests[0].number }}
       head-sha: ${{ github.event.workflow_run.head_sha }}
       run-id: ${{ github.event.workflow_run.id }}
-      comment-marker: "<!-- acceptance-test-proofs -->"
 
   publish-phase-label:
     needs: publish-comment

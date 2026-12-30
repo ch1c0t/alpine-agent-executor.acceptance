@@ -56,22 +56,28 @@ pinned executor revision in an isolated fixture checkout. The runner uses
 argv arrays rather than shell strings and supports SHA-1 and SHA-256 Git
 repositories.
 
-The RED workflow calls the reusable Acceptance Kit workflow at an immutable
-commit. It runs with read-only repository permissions and uploads JSON
-evidence and a Markdown report. The trusted `workflow_run`
-publisher downloads that artifact, validates evidence against the
-originating run and current PR head, and updates one bot-owned comment.
-A separate local step updates the `phase:red-*` label after
-verifying the report and RED job.
+The RED runner and publisher call separate reusable Acceptance Kit
+workflows at immutable commits. The runner uses read-only repository
+permissions and uploads JSON evidence and a Markdown report. The trusted
+`workflow_run` publisher downloads that artifact, validates evidence
+against the originating run and current PR head, and updates one
+bot-owned comment. It adopts comments from the previous unmarked format
+and removes duplicate legacy RED comments. A separate local step updates
+the `phase:red-*` label after verifying the report and RED job.
 
-The reusable RED runner and publisher were merged in
-[ch1c0t/acceptance-kit PR #3](https://github.com/ch1c0t/acceptance-kit/pull/3).
-This integration pins the reviewed immutable workflow commit:
+The reusable RED runner was merged in
+[ch1c0t/acceptance-kit PR #3](https://github.com/ch1c0t/acceptance-kit/pull/3)
+and is pinned to its reviewed immutable commit:
 
 `f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95`
 
-The pinned commit is the merged PR head; it must not be replaced with a
-movable branch or tag.
+The comment publisher includes legacy-comment adoption in
+[ch1c0t/acceptance-kit PR #4](https://github.com/ch1c0t/acceptance-kit/pull/4)
+and is pinned to:
+
+`4f15ce8167177b999455037c6f7e242d20eb6a2d84cec3d9e857199fc9855b6b`
+
+Both pins are immutable commit SHAs, never movable branches or tags.
 
 A migration PR that changes workflow or proof-publisher code is marked
 `phase:red-unverified`. This prevents verification machinery from
