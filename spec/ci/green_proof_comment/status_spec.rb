@@ -10,6 +10,9 @@ RSpec.describe GreenProofComment::Status do
   end
 
   it("passes complete evidence") { expect(status).to eq("PASSED") }
+  it("accepts SHA-1 references") {
+    expect(status("a" * 40, "b" * 40)).to eq("PASSED")
+  }
   it("fails when the report has failures") {
     expect(status("a" * 64, "b" * 64, "report", 1)).to eq("FAILED")
   }
