@@ -15,6 +15,8 @@ module GreenProofComment
         "Requires Ruby 4.1 and a locally built executor binary.",
         "First check out the implementation revision in this PR:",
         "~~~sh",
+        "git clone https://github.com/#{_repo}.git implementation",
+        "cd implementation",
         "git fetch origin refs/pull/#{number}/head",
         "git checkout --detach #{head}",
         "~~~",

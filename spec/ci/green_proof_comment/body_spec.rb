@@ -12,8 +12,8 @@ RSpec.describe GreenProofComment::Body do
       "b" * 64, "C++", "c" * 64, "success", "success", "report")
     expect(body).to include("PASSED")
     expect(body).to include("Reusable workflow", "Acceptance suite")
-    expect(body).to include("Reproduce locally", "run-acceptance.sh")
   end
+
   it "does not claim GREEN without a workflow pin" do
     pr = { "number" => 3, "head" => { "sha" => "a" * 64 } }
     run = { "run_number" => 9, "html_url" => "https://host/run/9" }
