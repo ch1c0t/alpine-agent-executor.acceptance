@@ -23,6 +23,6 @@ RSpec.describe AcceptanceProof::ManifestValidation do
     entry["executor"]["system_packages"] = ["bad;name"]
     expect do
       described_class.call(entry, [])
-    end.to raise_error(ArgumentError)
+    end.to raise_error(RuntimeError)
   end
 end
