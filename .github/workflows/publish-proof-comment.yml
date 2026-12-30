@@ -7,15 +7,36 @@ permissions:
   actions: read
   contents: read
   issues: write
-  pull-requests: write
+  pull-requests: read
 
 jobs:
-  publish:
-    if: github.event.workflow_run.event == 'pull_request'
-    name: Publish proof and phase status
+  publish-comment:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.pull_requests[0].number > 0
+    uses: ch1c0t/acceptance-kit/.github/workflows/publish-red-proof.yml@f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95
+    with:
+      kit-ref: f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95
+      suite-repository: ${{ github.repository }}
+      pull-request-number: ${{ github.event.workflow_run.pull_requests[0].number }}
+      head-sha: ${{ github.event.workflow_run.head_sha }}
+      run-id: ${{ github.event.workflow_run.id }}
+      comment-marker: "<!-- acceptance-test-proofs -->"
+
+  publish-phase-label:
+    needs: publish-comment
+    if: >-
+      always() &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.pull_requests[0].number > 0
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: read
     steps:
-      - name: Check out trusted publisher scripts
+      - name: Check out trusted label publisher
         uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -25,26 +46,19 @@ jobs:
         with:
           ruby-version: "4.1"
 
-      - name: Find current pull request and proof artifact
-        id: metadata
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ruby scripts/ci/prepare-proof-comment.rb
-
-      - name: Download proof report
-        if: steps.metadata.outputs.skip != 'true' && steps.metadata.outputs.artifact_found == 'true'
+      - name: Download RED proof report
+        continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          name: acceptance-test-proof-comment
-          path: proof-comment
+          name: acceptance-kit-red-proof
+          path: proof
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      - name: Publish proof and phase status
-        if: always() && steps.metadata.outcome == 'success' && steps.metadata.outputs.skip != 'true'
+      - name: Update RED phase label
         env:
           GH_TOKEN: ${{ github.token }}
-          PROOF_PR_NUMBER: ${{ steps.metadata.outputs.pr_number }}
-          PROOF_REPORT_PATH: proof-comment/acceptance-test-proofs.md
+          PROOF_PUBLISHER_RESULT: ${{ needs.publish-comment.result }}
+          PROOF_REPORT_PATH: proof/acceptance.red-report.md
         run: ruby scripts/ci/publish-proof-comment.rb

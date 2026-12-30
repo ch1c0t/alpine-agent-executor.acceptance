@@ -1,0 +1,63 @@
+version: 1
+project:
+  repository: ch1c0t/cpp.alpine-agent-executor
+suite:
+  repository: ch1c0t/alpine-agent-executor.acceptance
+selection:
+  test_roots:
+    - spec/acceptance/
+  shared_paths:
+    - spec/support/
+    - spec/spec_helper.rb
+  manifest_paths:
+    - .acceptance-kit.yml
+runner:
+  adapter: rspec-json-v1
+  setup:
+    - - sudo
+      - apt-get
+      - update
+    - - sudo
+      - apt-get
+      - install
+      - -y
+      - --no-install-recommends
+      - build-essential
+      - cmake
+      - libssl-dev
+      - nlohmann-json3-dev
+    - - bundle
+      - install
+  command:
+    - bundle
+    - exec
+    - rspec
+    - --format
+    - progress
+    - --format
+    - json
+    - --out
+    - "{report}"
+    - "{tests}"
+  environment:
+    ALPINE_AGENT_EXECUTOR: "{artifact}"
+proofs:
+  - id: execution.default-sigpipe-disposition
+    description: Child commands retain the default SIGPIPE disposition.
+    tests:
+      - spec/acceptance/execution/signal_semantics_spec.rb
+    known_bad:
+      repository: ch1c0t/cpp.alpine-agent-executor
+      revision: e69a913fefcb4597fc8edcdf213c149d40ea74321770435c28848acf4a8a0423
+      prepare: []
+      build:
+        - - bash
+          - scripts/ci/build.sh
+      artifact: dist/alpine-agent-executor
+    expected:
+      process_exit_code: 1
+      tests_total: 1
+      tests_failed: 1
+      failure_contains:
+        - "expected one completion exit=141"
+        - '"exit_code" => 0'
