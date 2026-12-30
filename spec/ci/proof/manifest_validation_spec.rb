@@ -21,6 +21,8 @@ RSpec.describe AcceptanceProof::ManifestValidation do
   it "rejects package values that are not package names" do
     entry = proof
     entry["executor"]["system_packages"] = ["bad;name"]
-    expect { described_class.call(entry, []) }.to raise_error(ArgumentError)
+    expect do
+      described_class.call(entry, [])
+    end.to raise_error(ArgumentError)
   end
 end
