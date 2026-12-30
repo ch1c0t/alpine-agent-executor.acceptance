@@ -63,6 +63,24 @@ The proof registry may be empty while the validation workflow is first
 introduced. Every new or modified acceptance spec must have a corresponding
 entry before its PR can pass the red-proof job.
 
+New registry entries use version 2. An optional `implementation_prs` list
+belongs to each proof, alongside its description and known-bad baseline.
+For example, a proof may contain:
+
+~~~yaml
+implementation_prs:
+  - repository: ch1c0t/cpp.alpine-agent-executor
+    pull_request: 37
+  - repository: ch1c0t/rust.alpine-agent-executor
+    pull_request: 6
+~~~
+
+These links associate implementation work with that specific behavior;
+they are not GREEN evidence. One implementation PR may be listed under
+multiple proofs. Version 1 manifests remain readable for open or older
+PRs; their top-level `implementations` list is treated as legacy data.
+Do not add new top-level implementation lists.
+
 ## Reproducing proofs locally
 
 ### RED proof

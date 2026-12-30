@@ -12,7 +12,7 @@ module ProofComment
       if [:verified, :failed].include?(state)
         lines.concat(Reproduction.call(repository, pr, manifest))
       end
-      extra = Implementations.call(manifest.fetch("implementations", []))
+      extra = Implementations.call(manifest)
       (lines + extra).join("\n")
     rescue StandardError => error
       puts "::warning::Evidence links unavailable: #{error.message}"
