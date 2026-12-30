@@ -25,6 +25,8 @@ RSpec.describe "Acceptance Kit RED workflows" do
     jobs = workflow("publish-proof-comment.yml").fetch("jobs")
     call = jobs.dig("publish-comment", "uses")
     expect(call).to end_with("@#{PUBLISHER_SHA}")
+    expect(jobs.dig("publish-comment", "with", "kit-ref"))
+      .to eq(PUBLISHER_SHA)
     expect(jobs).to have_key("publish-phase-label")
   end
 end
