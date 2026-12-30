@@ -6,23 +6,28 @@ module ProofComment
       failed: "FAILED",
       unverified: "UNVERIFIED"
     }.freeze
-
+    MEANING = {
+      not_required: "No acceptance spec or shared harness changed.",
+      verified: "The test failed on known-bad as expected. CI passed " \
+        "because the verifier confirmed expected RSpec exit, counts, " \
+        "and details.",
+      failed: "The proof did not match its registered expectations.",
+      unverified: "Proof machinery changed; this run cannot establish " \
+        "a trusted RED result."
+    }.freeze
     def self.call(report, run, state, repository)
-      run_number = run.fetch("run_number")
-      url = run.fetch("html_url")
       head = run.fetch("head_sha")
       commit = "https://github.com/#{repository}/commit/#{head}"
       [
         report.rstrip,
         "",
-        "## Phase status",
-        "- RED: #{STATUS.fetch(state)}.",
-        "- Evidence: CI run [##{run_number}](#{url}).",
-        "  Commit SHA: [#{head[0, 7]}](#{commit}).",
-        "- See evidence links below.",
+        "## Interpretation",
+        MEANING.fetch(state),
         "",
-        "---",
-        "CI conclusion: #{run["conclusion"]}."
+        "## Phase status",
+        "- RED proof: #{STATUS.fetch(state)}.",
+        "- CI workflow: #{run["conclusion"]}.",
+        "- Tested commit: [#{head[0, 7]}](#{commit})."
       ].join("\n")
     end
   end
