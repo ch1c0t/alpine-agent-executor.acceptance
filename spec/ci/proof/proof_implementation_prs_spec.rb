@@ -21,8 +21,8 @@ RSpec.describe "proof implementation PR references" do
   it "allows one implementation PR to address multiple proofs" do
     entry = proof
     entry["implementation_prs"]=[{"repository"=>"o/e","pull_request"=>3}]
-    second = proof.merge("spec"=>"spec/acceptance/y_spec.rb",
-      "implementation_prs"=>entry["implementation_prs"])
+    second = proof.merge("spec"=>"spec/acceptance/y_spec.rb")
+    second["implementation_prs"] = entry["implementation_prs"].map(&:dup)
     result = load_manifest("version"=>2,"proofs"=>[entry,second])
     expect(result.fetch("proofs").size).to eq(2)
   end

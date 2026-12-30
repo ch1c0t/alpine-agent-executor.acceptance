@@ -14,7 +14,7 @@ module AcceptanceProof
         valid = number.is_a?(Integer) && number.positive?
         raise "invalid pull request in #{field}" unless valid
         key = [repo, number]
-        raise "duplicate PR in #{field}" if seen.include?(key)
+        raise "duplicate implementation PR" if seen.include?(key)
         seen << key
       end
     end
