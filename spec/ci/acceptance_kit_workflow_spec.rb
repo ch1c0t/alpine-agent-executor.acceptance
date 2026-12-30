@@ -1,14 +1,16 @@
 require "yaml"
 
 RSpec.describe "Acceptance Kit RED workflows" do
-  ROOT = File.expand_path("../..", __dir__)
+  WORKFLOW_ROOT = File.expand_path("../..", __dir__)
   KIT_SHA = [
     "f5affcd629025726a482c68c5963f1332c6ea34b",
     "89ff072e98d633a41ff93a95"
   ].join
 
   def workflow(name)
-    YAML.safe_load_file(File.join(ROOT, ".github/workflows", name))
+    YAML.safe_load_file(
+      File.join(WORKFLOW_ROOT, ".github/workflows", name)
+    )
   end
 
   it "pins the reusable RED proof runner" do

@@ -19,10 +19,10 @@ RSpec.describe ProofComment::Phase do
     expect(described_class.call(run, 1, report)).to eq(:verified)
   end
 
-  it "does not trust workflow changes" do
-    allow(GitHubAPI).to receive(:paginate).and_return(
-      [{"filename" => ".github/workflows/ci.yml"}]
-    )
+  it "does not trust workflow changes to an acceptance PR" do
+    files = [{"filename" => ".github/workflows/ci.yml"},
+      {"filename" => "spec/acceptance/a_spec.rb"}]
+    allow(GitHubAPI).to receive(:paginate).and_return(files)
     expect(described_class.call(run, 1, "")).to eq(:unverified)
   end
 end
