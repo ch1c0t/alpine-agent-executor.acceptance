@@ -15,7 +15,7 @@ module GreenProofComment
       pr, run = context
       name = ENV.fetch("GREEN_IMPLEMENTATION")
       report = Report.read
-      workflow = Workflow.ref(run)
+      workflow = Workflow.ref(run, ENV["GREEN_PUBLISHER_REF"])
       artifact = Artifact.url(repo, run)
       test_result = ENV["GREEN_TEST_RESULT"]
       job_result = ENV["GREEN_JOB_RESULT"]

@@ -66,6 +66,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GREEN_IMPLEMENTATION: ${{ inputs.implementation }}
+          GREEN_PUBLISHER_REF: ${{ inputs.publisher-ref }}
           GREEN_SUITE_REF: ${{ inputs.suite-ref }}
           GREEN_TEST_RESULT: ${{ inputs.test-result }}
           GREEN_JOB_RESULT: ${{ inputs.job-result }}
