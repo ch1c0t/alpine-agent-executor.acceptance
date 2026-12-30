@@ -1,0 +1,44 @@
+version: 1
+project:
+  repository: ch1c0t/cpp.alpine-agent-executor
+suite:
+  repository: ch1c0t/alpine-agent-executor.acceptance
+selection:
+  test_roots:
+    - spec/acceptance/
+  shared_paths:
+    - spec/support/
+    - spec/spec_helper.rb
+  manifest_paths:
+    - .acceptance-kit.yml
+runner:
+  adapter: rspec-json-v1
+  setup:
+    - - sudo
+      - apt-get
+      - update
+    - - sudo
+      - apt-get
+      - install
+      - -y
+      - --no-install-recommends
+      - build-essential
+      - cmake
+      - libssl-dev
+      - nlohmann-json3-dev
+    - - bundle
+      - install
+  command:
+    - bundle
+    - exec
+    - rspec
+    - --format
+    - progress
+    - --format
+    - json
+    - --out
+    - "{report}"
+    - "{tests}"
+  environment:
+    ALPINE_AGENT_EXECUTOR: "{artifact}"
+proofs: []

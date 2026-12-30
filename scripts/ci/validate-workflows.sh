@@ -12,4 +12,5 @@ ruby -ryaml -e 'ARGV.each { |path| YAML.load_file(path) }' \
   .github/workflows/proposed-test-proofs.yml \
   .github/workflows/publish-proof-comment.yml \
   .github/workflows/validate.yml \
-  .github/acceptance-proofs.yml
+  .github/acceptance-proofs.yml \
+  .acceptance-kit.yml

@@ -3,7 +3,7 @@ module ProofComment
     def self.required?(paths)
       paths.any? do |path|
         path.start_with?("spec/acceptance/", "spec/support/") ||
-          path == "spec/spec_helper.rb"
+          path == "spec/spec_helper.rb" || path == ".acceptance-kit.yml"
       end
     end
 
