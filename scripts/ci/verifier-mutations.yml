@@ -1,0 +1,78 @@
+mutations:
+  - name: RED ignores exit status
+    path: scripts/ci/proof/verify.rb
+    before: |
+      raise "expected #{key}=#{wanted}, got #{actual}" unless
+        actual == wanted
+    after: |
+      raise "expected #{key}=#{wanted}, got #{actual}" unless
+        true
+    specs:
+      - spec/ci/proof/verify_spec.rb
+  - name: RED ignores diagnostics
+    path: scripts/ci/proof/verify.rb
+    before: |
+      found = messages.any? { |message| message.include?(fragment) }
+    after: |
+      found = true
+    specs:
+      - spec/ci/proof/verify_spec.rb
+  - name: phase trusts changed verifier files
+    path: scripts/ci/proof_comment/phase.rb
+    before: |
+      return :unverified if Paths.untrusted?(paths)
+    after: |
+      return :unverified if false
+    specs:
+      - spec/ci/proof_comment/phase_spec.rb
+  - name: phase accepts lookalike RED jobs
+    path: scripts/ci/proof_comment/phase.rb
+    before: |
+      job["name"] == "red-proof / Acceptance RED"
+    after: |
+      job["name"].end_with?("Acceptance RED")
+    specs:
+      - spec/ci/proof_comment/phase_spec.rb
+  - name: workflow trusts matching filename suffix
+    path: scripts/ci/green_proof_comment/workflow.rb
+    before: |
+      entry["path"] == "#{PATH}@#{publisher_ref}"
+    after: |
+      entry["path"].end_with?(
+        ".github/workflows/acceptance.yml@#{publisher_ref}"
+      )
+    specs:
+      - spec/ci/green_proof_comment/workflow_spec.rb
+  - name: GREEN passes without report artifact
+    path: scripts/ci/green_proof_comment/status.rb
+    before: |
+      valid &&= artifact.is_a?(String) && !artifact.empty?
+    after: |
+      valid &&= true
+    specs:
+      - spec/ci/green_proof_comment/status_spec.rb
+  - name: GREEN ignores reported failures
+    path: scripts/ci/green_proof_comment/status.rb
+    before: |
+      return "FAILED" if test == "failure" ||
+        (failures.is_a?(Integer) && failures.positive?)
+    after: |
+      return "FAILED" if test == "failure"
+    specs:
+      - spec/ci/green_proof_comment/status_spec.rb
+  - name: GREEN ignores suite SHA validity
+    path: scripts/ci/green_proof_comment/status.rb
+    before: |
+      valid = suite.is_a?(String) && SHA.match?(suite)
+    after: |
+      valid = true
+    specs:
+      - spec/ci/green_proof_comment/status_spec.rb
+  - name: GREEN ignores workflow SHA validity
+    path: scripts/ci/green_proof_comment/status.rb
+    before: |
+      valid &&= workflow.is_a?(String) && SHA.match?(workflow)
+    after: |
+      valid &&= true
+    specs:
+      - spec/ci/green_proof_comment/status_spec.rb

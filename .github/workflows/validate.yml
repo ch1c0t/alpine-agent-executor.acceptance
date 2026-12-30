@@ -38,3 +38,6 @@ jobs:
 
       - name: Test workflow helpers
         run: bundle exec rspec --options /dev/null spec/ci
+
+      - name: Check verifier mutation coverage
+        run: bundle exec ruby scripts/ci/check-verifier-mutations.rb
