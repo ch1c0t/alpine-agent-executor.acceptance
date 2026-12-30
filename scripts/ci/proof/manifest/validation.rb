@@ -23,7 +23,7 @@ module AcceptanceProof
       valid &&= build.all? { |value| value.is_a?(String) }
       raise "build must be a nonempty argument array" unless valid
       ManifestPath.validate(executor.fetch("binary"), "")
-      packages = executor.fetch("system_packages")
+      packages = executor.fetch("system_packages", [])
       valid = packages.is_a?(Array)
       valid &&= packages.all? do |name|
         name.is_a?(String) &&
