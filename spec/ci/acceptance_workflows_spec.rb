@@ -18,14 +18,11 @@ RSpec.describe "acceptance reusable workflows" do
     )
   end
 
-  it "passes RSpec outputs to the GREEN publisher" do
-    rspec = load_workflow("acceptance-rspec.yml")
-    publish = load_workflow("acceptance-publish-green.yml")
-    expect(rspec.dig("jobs", "rspec", "outputs")).to include(
-      "test_result", "examples", "failures"
-    )
-    expect(publish.dig("jobs", "publish", "steps").last["run"]).to eq(
-      "ruby scripts/ci/publish-green-proof-comment.rb"
+  it "passes the pinned publisher ref to GREEN" do
+    workflow = load_workflow("acceptance-publish-green.yml")
+    env = workflow.dig("jobs", "publish", "steps").last.fetch("env")
+    expect(env["GREEN_PUBLISHER_REF"]).to eq(
+      "${{ inputs.publisher-ref }}"
     )
   end
 end
