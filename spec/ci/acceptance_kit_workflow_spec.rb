@@ -6,7 +6,10 @@ RSpec.describe "Acceptance Kit RED workflows" do
     "f5affcd629025726a482c68c5963f1332c6ea34b",
     "89ff072e98d633a41ff93a95"
   ].join
-  PUBLISHER_SHA = "4f15ce8167177b999455037c6f7e242d20eb6a2d84cec3d9e857199fc9855b6b"
+  PUBLISHER_SHA = [
+    "4f15ce8167177b999455037c6f7e242d20eb6a2d",
+    "84cec3d9e857199fc9855b6b"
+  ].join
 
   def workflow(name)
     YAML.safe_load_file(
