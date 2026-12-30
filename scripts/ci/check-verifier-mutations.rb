@@ -2,6 +2,7 @@ require "fileutils"
 require "open3"
 require "tmpdir"
 require "yaml"
+require_relative "verifier_mutations/apply"
 
 root = File.expand_path("../..", __dir__)
 path = File.join(root, "scripts/ci/verifier-mutations.yml")
@@ -15,10 +16,7 @@ mutations.each do |mutation|
       FileUtils.cp(File.join(root, file), work)
     end
     target = File.join(work, mutation.fetch("path"))
-    source = File.read(target)
-    before = mutation.fetch("before")
-    raise "mutation source mismatch" unless source.scan(before).one?
-    File.write(target, source.sub(before, mutation.fetch("after")))
+    VerifierMutation::Apply.call(target, mutation)
     args = ["bundle", "exec", "rspec", "--options", "/dev/null"]
     args.concat(mutation.fetch("specs"))
     output, status = Open3.capture2e(*args, chdir: work)
