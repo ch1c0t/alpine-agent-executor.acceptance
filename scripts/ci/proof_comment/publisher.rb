@@ -20,7 +20,7 @@ module ProofComment
       state = Phase.call(run, number, report)
       Labels.apply(repo, number, state)
       body = Body.call(report, run, state, repo)
-      links = Evidence.call(repo, pr, run)
+      links = Evidence.call(repo, pr, run, state)
       content = body + "\n\n" + links
       Comment.upsert(repo, number, content)
     end

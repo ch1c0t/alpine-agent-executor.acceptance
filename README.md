@@ -63,6 +63,52 @@ The proof registry may be empty while the validation workflow is first
 introduced. Every new or modified acceptance spec must have a corresponding
 entry before its PR can pass the red-proof job.
 
+## Reproducing proofs locally
+
+### RED proof
+
+Use the exact PR number, base SHA, and head SHA shown in the proof comment.
+From a full clone of this repository, fetch and check out the tested PR head:
+
+~~~sh
+git fetch origin refs/pull/<PR_NUMBER>/head
+git checkout --detach <HEAD_SHA>
+bundle install
+scripts/ci/install-proof-dependencies.sh
+BASE_SHA=<BASE_SHA> HEAD_SHA=<HEAD_SHA> \
+  ruby scripts/ci/prove-acceptance-pr.rb
+cat build/acceptance-test-proofs.md
+~~~
+
+The dependency helper installs the system packages declared by each proof
+fixture. The runner rebuilds every selected fixture at its pinned known-bad
+commit, runs the changed acceptance specs, and verifies the registered RSpec
+exit code, example count, failure count, and diagnostic fragments. Its local
+report and work directory default to `build/acceptance-test-proofs.md` and
+`build/acceptance-test-proof-work`.
+
+A verified RED proof exits successfully even though RSpec intentionally
+fails: the proof runner succeeded by confirming the expected failure.
+
+### GREEN proof
+
+Build the implementation at the exact commit recorded in its GREEN comment,
+using that implementation repository's CI build steps. Then check out the
+exact acceptance-suite revision and run the same canonical local runner:
+
+~~~sh
+git clone https://github.com/ch1c0t/alpine-agent-executor.acceptance.git suite
+git -C suite fetch origin <SUITE_SHA>
+git -C suite checkout --detach <SUITE_SHA>
+cd suite
+bundle install
+scripts/ci/run-acceptance.sh /absolute/path/to/executable
+~~~
+
+This replays the acceptance tests against the locally built executable. It
+does not recreate the implementation's CI build artifact. The GREEN comment
+records the implementation, acceptance-suite, and reusable-workflow pins.
+
 ## Reuse from an executor repository
 
 Build the executable and upload it as a workflow artifact. Then call this
@@ -79,8 +125,8 @@ jobs:
       executable-name: alpine-agent-executor
 ~~~
 
-Replace `<SUITE_SHA>` in both locations with the same immutable 40-character
-commit SHA from this repository. Pinning both the workflow and suite
+Replace `<SUITE_SHA>` in both locations with the same immutable 40- or
+64-character commit SHA from this repository. Pinning both the workflow and suite
 checkout prevents the acceptance criteria from changing underneath an
 executor pull request.
 

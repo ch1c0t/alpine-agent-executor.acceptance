@@ -1,4 +1,5 @@
 require_relative "status"
+require_relative "reproduction"
 
 module GreenProofComment
   class Body
@@ -26,6 +27,7 @@ module GreenProofComment
       lines << "- Result: **#{status}**."
       lines << "- RSpec report: [artifact](#{artifact})" if
         artifact.is_a?(String) && !artifact.empty?
+      lines.concat(Reproduction.call(repo, pr, suite))
       lines.join("\n")
     end
   end
