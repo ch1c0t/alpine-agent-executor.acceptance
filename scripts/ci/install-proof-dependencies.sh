@@ -6,8 +6,8 @@ PACKAGES="$(ruby -ryaml -e '
   names = data.fetch("proofs").flat_map do |proof|
     proof.fetch("executor").fetch("system_packages", [])
   end.uniq
-  names = %w[build-essential cmake libssl-dev nlohmann-json3-dev] if
-    names.empty? && !data.fetch("proofs").empty?
+  names |= %w[build-essential cmake libssl-dev nlohmann-json3-dev] unless
+    data.fetch("proofs").empty?
   valid = names.all? do |name|
     name.is_a?(String) && name.match?(/\A[a-z0-9][a-z0-9+.-]*\z/)
   end
