@@ -1,34 +1,36 @@
 require "yaml"
-
 RSpec.describe "Acceptance Kit RED workflows" do
-  WORKFLOW_ROOT = File.expand_path("../..", __dir__)
-  KIT_SHA = [
-    "dab336a8935df2b500b61a73ac3b108f9be3f37b3e",
-    "3ffcc21b2f7f969b977219"
+  ROOT = File.expand_path("../..", __dir__)
+  BOOTSTRAP_SHA = [
+    "46c90f7b01926ebd7ff3846fe8374451",
+    "08c88e128a3017d47d8017e3758f69fb"
   ].join
-
   def workflow(name)
-    YAML.safe_load_file(
-      File.join(WORKFLOW_ROOT, ".github/workflows", name)
-    )
+    YAML.safe_load_file(File.join(ROOT, ".github/workflows", name))
   end
-
-  it "pins the reusable RED proof runner" do
-    job = workflow("proposed-test-proofs.yml")
-      .dig("jobs", "red-proof")
-    expect(job["uses"]).to end_with("@#{KIT_SHA}")
-    expect(job.dig("with", "kit-ref")).to eq(KIT_SHA)
+  it "pins the reusable workflow bootstraps" do
+    red = workflow("proposed-test-proofs.yml").dig("jobs", "red-proof")
+    pub = workflow("publish-proof-comment.yml")
+      .dig("jobs", "publish-comment")
+    expect(red["uses"]).to end_with("@#{BOOTSTRAP_SHA}")
+    expect(pub["uses"]).to end_with("@#{BOOTSTRAP_SHA}")
+    expect(red.fetch("with")).not_to have_key("kit-ref")
+    expect(pub.fetch("with")).not_to have_key("kit-ref")
+  end
+  it "selects the runtime revision from the manifest" do
+    path = File.join(ROOT, ".acceptance-kit.yml")
+    config = YAML.safe_load_file(path)
+    revision = config.dig("acceptance_kit", "revision")
+    expect([40, 64]).to include(revision.length)
     step = workflow("validate.yml").dig("jobs", "validate", "steps")
-      .find { |item| item["name"] == "Check out pinned Acceptance Kit" }
-    expect(step.dig("with", "ref")).to eq(KIT_SHA)
+      .find { |item| item["id"] == "kit" }
+    expect(step["run"]).to include("acceptance-kit-revision.rb")
   end
-
-  it "uses a trusted workflow-run publisher" do
-    jobs = workflow("publish-proof-comment.yml").fetch("jobs")
-    call = jobs.dig("publish-comment", "uses")
-    expect(call).to end_with("@#{KIT_SHA}")
-    expect(jobs.dig("publish-comment", "with", "kit-ref"))
-      .to eq(KIT_SHA)
-    expect(jobs).to have_key("publish-phase-label")
+  it "gets publisher configuration from the trusted branch" do
+    pub = workflow("publish-proof-comment.yml")
+      .dig("jobs", "publish-comment", "with")
+    expect(pub["suite-default-branch"])
+      .to eq("${{ github.event.repository.default_branch }}")
+    expect(pub["fallback-kit-ref"]).to eq(BOOTSTRAP_SHA)
   end
 end
