@@ -7,8 +7,8 @@ RSpec.describe "Acceptance Kit RED workflows" do
     "89ff072e98d633a41ff93a95"
   ].join
   PUBLISHER_SHA = [
-    "4f15ce8167177b999455037c6f7e242d20eb6a2d",
-    "84cec3d9e857199fc9855b6b"
+    "ff796dc38156397bcb566769a690e5141848f0cc",
+    "8e5923f5dad2070d245727ec"
   ].join
 
   def workflow(name)
