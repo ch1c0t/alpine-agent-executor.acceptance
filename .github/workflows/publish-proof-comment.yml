@@ -14,9 +14,9 @@ jobs:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.pull_requests[0].number > 0
-    uses: ch1c0t/acceptance-kit/.github/workflows/publish-red-proof.yml@0d969458afc4bb2b7d31b9b901527b1446c518331763ed1f4a356e9fe83158f6
+    uses: ch1c0t/acceptance-kit/.github/workflows/publish-red-proof.yml@ff796dc38156397bcb566769a690e5141848f0cc8e5923f5dad2070d245727ec
     with:
-      kit-ref: 0d969458afc4bb2b7d31b9b901527b1446c518331763ed1f4a356e9fe83158f6
+      kit-ref: ff796dc38156397bcb566769a690e5141848f0cc8e5923f5dad2070d245727ec
       suite-repository: ${{ github.repository }}
       pull-request-number: ${{ github.event.workflow_run.pull_requests[0].number }}
       head-sha: ${{ github.event.workflow_run.head_sha }}
