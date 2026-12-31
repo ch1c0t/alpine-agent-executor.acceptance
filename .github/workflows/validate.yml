@@ -12,12 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: "4.1"
 
@@ -44,7 +44,7 @@ jobs:
 
       - name: Check out selected Acceptance Kit (SHA-1)
         if: steps.kit.outputs.object-format == 'sha1'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ch1c0t/acceptance-kit
           ref: ${{ steps.kit.outputs.revision }}
@@ -53,7 +53,7 @@ jobs:
 
       - name: Check out selected Acceptance Kit (SHA-256)
         if: steps.kit.outputs.object-format == 'sha256'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         env:
           GIT_CONFIG_COUNT: "1"
           GIT_CONFIG_KEY_0: init.defaultObjectFormat
