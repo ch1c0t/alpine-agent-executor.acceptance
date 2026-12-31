@@ -3,6 +3,8 @@ project:
   repository: ch1c0t/cpp.alpine-agent-executor
 suite:
   repository: ch1c0t/alpine-agent-executor.acceptance
+acceptance_kit:
+  revision: 46c90f7b01926ebd7ff3846fe837445108c88e128a3017d47d8017e3758f69fb
 selection:
   test_roots:
     - spec/acceptance/

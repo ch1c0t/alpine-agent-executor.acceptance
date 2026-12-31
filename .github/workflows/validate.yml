@@ -36,7 +36,23 @@ jobs:
       - name: Validate workflow YAML
         run: scripts/ci/validate-workflows.sh
 
-      - name: Check out pinned Acceptance Kit
+      - name: Resolve Kit revision from manifest
+        id: kit
+        run: |
+          ruby scripts/ci/acceptance-kit-revision.rb \
+            .acceptance-kit.yml >> "$GITHUB_OUTPUT"
+
+      - name: Check out selected Acceptance Kit (SHA-1)
+        if: steps.kit.outputs.object-format == 'sha1'
+        uses: actions/checkout@v7
+        with:
+          repository: ch1c0t/acceptance-kit
+          ref: ${{ steps.kit.outputs.revision }}
+          path: acceptance-kit
+          persist-credentials: false
+
+      - name: Check out selected Acceptance Kit (SHA-256)
+        if: steps.kit.outputs.object-format == 'sha256'
         uses: actions/checkout@v7
         env:
           GIT_CONFIG_COUNT: "1"
@@ -44,7 +60,7 @@ jobs:
           GIT_CONFIG_VALUE_0: sha256
         with:
           repository: ch1c0t/acceptance-kit
-          ref: dab336a8935df2b500b61a73ac3b108f9be3f37b3e3ffcc21b2f7f969b977219
+          ref: ${{ steps.kit.outputs.revision }}
           path: acceptance-kit
           persist-credentials: false
 
