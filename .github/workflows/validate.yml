@@ -44,7 +44,7 @@ jobs:
           GIT_CONFIG_VALUE_0: sha256
         with:
           repository: ch1c0t/acceptance-kit
-          ref: f5affcd629025726a482c68c5963f1332c6ea34b89ff072e98d633a41ff93a95
+          ref: dab336a8935df2b500b61a73ac3b108f9be3f37b3e3ffcc21b2f7f969b977219
           path: acceptance-kit
           persist-credentials: false
 

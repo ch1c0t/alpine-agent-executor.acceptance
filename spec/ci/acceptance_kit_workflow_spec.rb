@@ -2,13 +2,9 @@ require "yaml"
 
 RSpec.describe "Acceptance Kit RED workflows" do
   WORKFLOW_ROOT = File.expand_path("../..", __dir__)
-  RUNNER_SHA = [
-    "f5affcd629025726a482c68c5963f1332c6ea34b",
-    "89ff072e98d633a41ff93a95"
-  ].join
-  PUBLISHER_SHA = [
-    "ff796dc38156397bcb566769a690e5141848f0cc",
-    "8e5923f5dad2070d245727ec"
+  KIT_SHA = [
+    "dab336a8935df2b500b61a73ac3b108f9be3f37b3e",
+    "3ffcc21b2f7f969b977219"
   ].join
 
   def workflow(name)
@@ -20,16 +16,19 @@ RSpec.describe "Acceptance Kit RED workflows" do
   it "pins the reusable RED proof runner" do
     job = workflow("proposed-test-proofs.yml")
       .dig("jobs", "red-proof")
-    expect(job["uses"]).to end_with("@#{RUNNER_SHA}")
-    expect(job.dig("with", "kit-ref")).to eq(RUNNER_SHA)
+    expect(job["uses"]).to end_with("@#{KIT_SHA}")
+    expect(job.dig("with", "kit-ref")).to eq(KIT_SHA)
+    step = workflow("validate.yml").dig("jobs", "validate", "steps")
+      .find { |item| item["name"] == "Check out pinned Acceptance Kit" }
+    expect(step.dig("with", "ref")).to eq(KIT_SHA)
   end
 
   it "uses a trusted workflow-run publisher" do
     jobs = workflow("publish-proof-comment.yml").fetch("jobs")
     call = jobs.dig("publish-comment", "uses")
-    expect(call).to end_with("@#{PUBLISHER_SHA}")
+    expect(call).to end_with("@#{KIT_SHA}")
     expect(jobs.dig("publish-comment", "with", "kit-ref"))
-      .to eq(PUBLISHER_SHA)
+      .to eq(KIT_SHA)
     expect(jobs).to have_key("publish-phase-label")
   end
 end
