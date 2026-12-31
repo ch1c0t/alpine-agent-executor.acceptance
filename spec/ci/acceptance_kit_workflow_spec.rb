@@ -23,10 +23,19 @@ RSpec.describe "Acceptance Kit RED workflows" do
 
   it "selects the runtime revision from the manifest" do
     path = File.join(ROOT, ".acceptance-kit.yml")
-    revision = YAML.safe_load_file(path).dig("acceptance_kit", "revision")
+    config = YAML.safe_load_file(path)
+    revision = config.dig("acceptance_kit", "revision")
     expect(revision).to match(/\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/)
     step = workflow("validate.yml").dig("jobs", "validate", "steps")
       .find { |item| item["id"] == "kit" }
     expect(step["run"]).to include("acceptance-kit-revision.rb")
+  end
+
+  it "gets publisher configuration from the trusted branch" do
+    publish = workflow("publish-proof-comment.yml")
+      .dig("jobs", "publish-comment", "with")
+    expect(publish["suite-default-branch"])
+      .to eq("${{ github.event.repository.default_branch }}")
+    expect(publish["fallback-kit-ref"]).to eq(BOOTSTRAP_SHA)
   end
 end
