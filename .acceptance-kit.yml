@@ -4,7 +4,7 @@ project:
 suite:
   repository: ch1c0t/alpine-agent-executor.acceptance
 acceptance_kit:
-  revision: be4da925a91fe6a3b30a14c959bcb74b915e4d6eb14b68be15933c41582eb653
+  revision: b6037380826ece557c62cb4d18c00d1eb76608545c5a9c8e19b34d4925852654
 selection:
   test_roots:
     - spec/acceptance/
@@ -43,4 +43,23 @@ runner:
     - "{tests}"
   environment:
     ALPINE_AGENT_EXECUTOR: "{artifact}"
-proofs: []
+proofs:
+  - id: execution.default-sigpipe-disposition
+    description: Child commands retain the default SIGPIPE disposition.
+    tests:
+      - spec/acceptance/execution/signal_semantics_spec.rb
+    known_bad:
+      repository: ch1c0t/cpp.alpine-agent-executor
+      revision: e69a913fefcb4597fc8edcdf213c149d40ea74321770435c28848acf4a8a0423
+      prepare: []
+      build:
+        - - bash
+          - scripts/ci/build.sh
+      artifact: dist/alpine-agent-executor
+    expected:
+      process_exit_code: 1
+      tests_total: 1
+      tests_failed: 1
+      failure_contains:
+        - "expected one completion exit=141"
+        - '"exit_code" => 0'
