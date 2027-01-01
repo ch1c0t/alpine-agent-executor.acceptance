@@ -14,12 +14,12 @@ jobs:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.pull_requests[0].number > 0
-    uses: ch1c0t/acceptance-kit/.github/workflows/publish-red-proof.yml@be4da925a91fe6a3b30a14c959bcb74b915e4d6eb14b68be15933c41582eb653
+    uses: ch1c0t/acceptance-kit/.github/workflows/publish-red-proof.yml@b6037380826ece557c62cb4d18c00d1eb76608545c5a9c8e19b34d4925852654
     with:
       suite-repository: ${{ github.repository }}
       suite-default-branch: ${{ github.event.repository.default_branch }}
       git-object-format: sha256
-      fallback-kit-ref: be4da925a91fe6a3b30a14c959bcb74b915e4d6eb14b68be15933c41582eb653
+      fallback-kit-ref: b6037380826ece557c62cb4d18c00d1eb76608545c5a9c8e19b34d4925852654
       pull-request-number: ${{ github.event.workflow_run.pull_requests[0].number }}
       head-sha: ${{ github.event.workflow_run.head_sha }}
       run-id: ${{ github.event.workflow_run.id }}
