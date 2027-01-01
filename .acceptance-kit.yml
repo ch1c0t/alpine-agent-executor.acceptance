@@ -4,7 +4,7 @@ project:
 suite:
   repository: ch1c0t/alpine-agent-executor.acceptance
 acceptance_kit:
-  revision: 7dfbc530fb750f73c60329b1de54fbda4b88c620c939379a7d4c2fa346b1ecfb
+  revision: 7500ff7b4803365e39ef67c0d2b10b35b62612a97f2b59e6d3c0b31f07246ac6
 selection:
   test_roots:
     - spec/acceptance/
