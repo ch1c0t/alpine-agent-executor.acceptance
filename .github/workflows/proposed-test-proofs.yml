@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   red-proof:
-    uses: ch1c0t/acceptance-kit/.github/workflows/red-proof.yml@dc06e53cce83756624dde26686a50ba62c106d66f21a533ccad578274d9667db
+    uses: ch1c0t/acceptance-kit/.github/workflows/red-proof.yml@be4da925a91fe6a3b30a14c959bcb74b915e4d6eb14b68be15933c41582eb653
     with:
       suite-repository: ${{ github.repository }}
       pull-request-number: ${{ github.event.pull_request.number }}
