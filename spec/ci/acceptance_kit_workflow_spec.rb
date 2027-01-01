@@ -8,6 +8,7 @@ RSpec.describe "Acceptance Kit RED workflows" do
     YAML.safe_load_file(File.join(ROOT, ".acceptance-kit.yml"))
       .dig("acceptance_kit", "revision")
   end
+  # Keep the manifest, reusable workflows, and fallback in sync.
   it "pins both workflows to the selected Kit revision" do
     revision = kit_revision
     red = workflow("proposed-test-proofs.yml").dig("jobs", "red-proof")
